@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "n0d3x.input-language",
+  "name": "Input language",
+  "version": "0.1.0",
+  "author": "n0d3x",
+  "license": "MIT",
+  "description": "Tray widget for the active xkb input language. Left-click opens a flyout to pick the active layout; right-click or scroll cycles layouts, middle-click cycles back. Use the gear to pick which layouts are enabled.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Input language",
+    "description": "Active xkb layout label. Left-click opens the language flyout, right-click or scroll cycles layouts, middle-click cycles back. Manage enabled layouts via the gear.",
+    "category": "Compositor",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
