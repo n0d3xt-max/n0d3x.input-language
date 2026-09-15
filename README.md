@@ -10,6 +10,8 @@ a flyout panel to pick the active layout and manage which layouts are enabled.
 - Right-click or scroll wheel cycles to the next layout; middle-click cycles back.
 - The flyout's gear button switches to a manage view where you can toggle which
   layouts are active (persisted to `~/.local/state/omarchy/plugins/n0d3x.input-language/config.json`).
+- The manage view also has a search field to find and add any other layout
+  installed on the system (type to filter, click to add, Enter adds the first match).
 - Keyboard shortcut: the default install binds `SUPER + SHIFT + SPACE` to cycle
   layouts via `hyprctl switchxkblayout all next`.
 

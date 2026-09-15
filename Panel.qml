@@ -25,6 +25,21 @@ Panel {
 
   readonly property int manageListHeight: Math.min(root.enabled.length * root.rowHeight, root.listCap)
 
+  // --- search + download ----------------------------------------------------
+  property string searchText: ""
+  readonly property var downloaded: hostWidget ? hostWidget.downloadedLanguages : []
+  readonly property var filteredDownloaded: {
+    var q = root.searchText.toLowerCase()
+    var enabledCodes = root.hostWidget ? root.hostWidget.enabledCodes : []
+    return root.downloaded.filter(function (row) {
+      if (enabledCodes.indexOf(row.code) !== -1) return false
+      if (q === "") return true
+      return row.code.toLowerCase().indexOf(q) !== -1
+        || row.description.toLowerCase().indexOf(q) !== -1
+    }).slice(0, 30)
+  }
+  readonly property int searchResultsHeight: Math.min(root.filteredDownloaded.length * root.rowHeight, root.listCap)
+
   function open() {
     root.editing = false
     controller.show()
@@ -52,6 +67,11 @@ Panel {
 
   function toggleLanguage(code) {
     if (hostWidget) hostWidget.setLanguageEnabled(code, !hostWidget.isEnabled(code))
+  }
+
+  function addLanguage(code) {
+    if (hostWidget) hostWidget.setLanguageEnabled(code, true)
+    root.searchText = ""
   }
 
   KeyboardPanel {
@@ -290,13 +310,117 @@ Panel {
             wrapMode: Text.WordWrap
           }
 
+          PanelSeparator {
+            width: parent.width
+            foreground: root.foregroundColor
+          }
+
+          PanelSectionHeader {
+            text: "ADD A LANGUAGE"
+            foreground: root.foregroundColor
+            fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+          }
+
+          TextField {
+            width: parent.width
+            placeholderText: "Search layouts..."
+            foreground: root.foregroundColor
+            accent: root.accentColor
+            onTextChanged: root.searchText = text
+            onAccepted: {
+              if (root.filteredDownloaded.length > 0)
+                root.addLanguage(root.filteredDownloaded[0].code)
+            }
+            Keys.onEscapePressed: text = ""
+          }
+
+          ListView {
+            width: parent.width
+            height: root.searchResultsHeight
+            model: root.filteredDownloaded
+            clip: true
+            spacing: Style.spacing.xxs
+            visible: root.searchText.length > 0
+
+            delegate: Rectangle {
+              required property var modelData
+              width: parent.width
+              height: root.rowHeight
+              radius: Style.cornerRadius
+              readonly property bool hot: mouse.containsMouse
+              color: hot ? Style.hoverFillFor(root.foregroundColor, root.accentColor) : "transparent"
+
+              Behavior on color { ColorAnimation { duration: 80 } }
+
+              Row {
+                anchors.fill: parent
+                anchors.leftMargin: Style.spacing.rowPaddingX
+                anchors.rightMargin: Style.spacing.rowPaddingX
+                spacing: Style.spacing.lg
+
+                Text {
+                  width: Style.space(40)
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: modelData.label
+                  color: root.foregroundColor
+                  font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                  font.pixelSize: Style.font.caption
+                  font.bold: true
+                }
+
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: modelData.description
+                  color: root.mutedColor
+                  font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                  font.pixelSize: Style.font.bodySmall
+                  elide: Text.ElideMiddle
+                  width: parent.width - Style.space(40) - Style.spacing.lg * 2 - Style.space(40)
+                }
+
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "+"
+                  color: root.accentColor
+                  font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                  font.pixelSize: Style.font.body
+                  font.bold: true
+                }
+              }
+
+              MouseArea {
+                id: mouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.addLanguage(modelData.code)
+              }
+            }
+          }
+
+          Text {
+            width: parent.width
+            text: root.searchText.length > 0 && root.filteredDownloaded.length === 0
+              ? "No matching layouts found."
+              : root.searchText.length > 0
+                ? "Click a layout to add it."
+                : "Type to search available layouts."
+            color: root.faintColor
+            font.family: root.bar ? root.bar.fontFamily : Style.font.family
+            font.pixelSize: Style.font.caption
+            wrapMode: Text.WordWrap
+          }
+
           Button {
             width: parent.width
             text: "Done"
             foreground: root.foregroundColor
             accent: root.accentColor
             bordered: true
-            onClicked: root.editing = false
+            onClicked: {
+              root.searchText = ""
+              root.editing = false
+            }
           }
         }
 
