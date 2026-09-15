@@ -54,7 +54,7 @@ Manage them from the flyout's gear view — no manual editing required.
 
 ## Links
 
-- Placeholder for a preview image (`preview.png`).
+![preview](preview.png)
 - MIT License, see [LICENSE](LICENSE).
 
 ## License
