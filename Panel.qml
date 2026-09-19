@@ -12,7 +12,14 @@ Panel {
   property bool editing: false
 
   readonly property var barIdentity: hostWidget || root
-  readonly property color foregroundColor: bar ? bar.barForeground : Color.foreground
+  // Popup content sits on the popup surface, not the bar itself — so use the
+  // stable theme foreground like stock panels (bluetooth/network/audio use
+  // bar.foreground), not bar.barForeground which turns black for transparent
+  // bars over light wallpapers and becomes unreadable on the dark popup.
+  // In transparent mode bump it lighter so the language list stays crisp.
+  readonly property bool transparentMode: bar && bar.transparent === true
+  readonly property color baseForeground: bar && bar.foreground !== undefined ? bar.foreground : Color.foreground
+  readonly property color foregroundColor: transparentMode ? Qt.lighter(baseForeground, 1.5) : baseForeground
   readonly property color mutedColor: Util.alpha(foregroundColor, 0.6)
   readonly property color faintColor: Util.alpha(foregroundColor, 0.38)
   readonly property color accentColor: Color.accent
