@@ -183,6 +183,9 @@ BarWidget {
     if (panelLoader.item) panelLoader.item.toggle()
   }
 
+  readonly property real openPanelIndicatorWidth: button.labelWidth
+  readonly property real openPanelIndicatorHeight: Math.max(Style.space(10), Math.round(Style.bar.iconSlot * 0.55))
+
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -210,8 +213,8 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: root.layoutLabel
-    fontSize: Style.font.caption
-    horizontalMargin: 6
+    fontSize: root.vertical ? Math.min(Style.font.title, Math.max(9, Math.round(root.barSize * 0.42))) : Style.font.title
+    horizontalMargin: root.vertical ? 2 : 6
     tooltipText: root.layoutDescription ? root.layoutDescription : "Input language"
     onPressed: function(button) {
       if (button === Qt.LeftButton) root.togglePanel()

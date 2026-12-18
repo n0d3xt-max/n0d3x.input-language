@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
@@ -12,17 +13,13 @@ Panel {
   property bool editing: false
 
   readonly property var barIdentity: hostWidget || root
-  // Popup content sits on the popup surface, not the bar itself — so use the
-  // stable theme foreground like stock panels (bluetooth/network/audio use
-  // bar.foreground), not bar.barForeground which turns black for transparent
-  // bars over light wallpapers and becomes unreadable on the dark popup.
-  // In transparent mode bump it lighter so the language list stays crisp.
-  readonly property bool transparentMode: bar && bar.transparent === true
-  readonly property color baseForeground: bar && bar.foreground !== undefined ? bar.foreground : Color.foreground
-  readonly property color foregroundColor: transparentMode ? Qt.lighter(baseForeground, 1.5) : baseForeground
+  // Popup content sits on the popup surface, not the bar itself — use
+  // Commons.Color.popups.text (paired with KeyboardPanel's popups.background)
+  // and qualify Commons.Color.* so Qt 6.12's QtQuick.Color type never shadows it.
+  readonly property color foregroundColor: Commons.Color.popups.text
   readonly property color mutedColor: Util.alpha(foregroundColor, 0.6)
   readonly property color faintColor: Util.alpha(foregroundColor, 0.38)
-  readonly property color accentColor: Color.accent
+  readonly property color accentColor: Commons.Color.accent
 
   readonly property var enabled: hostWidget ? hostWidget.enabledLanguages : []
   readonly property string currentCode: hostWidget ? hostWidget.layoutLabel : ""
@@ -94,6 +91,7 @@ Panel {
     PanelKeyCatcher {
       id: keyCatcher
       anchors.fill: parent
+      blocked: searchField.activeFocus
       onCloseRequested: root.close()
       onTabRequested: function(direction) {
         if (root.bar && typeof root.bar.switchPanelFrom === "function")
@@ -111,6 +109,7 @@ Panel {
           height: Math.max(Style.font.title + Style.spacing.xxs, gearButton.height)
 
           Text {
+            textFormat: Text.PlainText
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: root.editing ? "MANAGE LANGUAGES" : "INPUT LANGUAGE"
@@ -173,7 +172,7 @@ Panel {
                   ? Style.selectedAccentFill
                   : (hot ? Style.hoverFillFor(root.foregroundColor, root.accentColor) : "transparent")
 
-                Behavior on color { ColorAnimation { duration: 80 } }
+                Behavior on color { ColorAnimation { duration: Style.duration(80) } }
 
                 Row {
                   anchors.fill: parent
@@ -197,6 +196,7 @@ Panel {
                   }
 
                   Text {
+                    textFormat: Text.PlainText
                     width: Style.space(40)
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.label
@@ -207,6 +207,7 @@ Panel {
                   }
 
                   Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.description
                     color: parent.parent.isCurrent ? root.foregroundColor : root.mutedColor
@@ -217,6 +218,7 @@ Panel {
                   }
 
                   Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     visible: parent.parent.isCurrent
                     text: "ACTIVE"
@@ -261,7 +263,7 @@ Panel {
               readonly property bool hot: mouse.containsMouse
               color: hot ? Style.hoverFillFor(root.foregroundColor, root.accentColor) : "transparent"
 
-              Behavior on color { ColorAnimation { duration: 80 } }
+              Behavior on color { ColorAnimation { duration: Style.duration(80) } }
 
               Row {
                 anchors.fill: parent
@@ -270,6 +272,7 @@ Panel {
                 spacing: Style.spacing.lg
 
                 Text {
+                  textFormat: Text.PlainText
                   width: Style.space(40)
                   anchors.verticalCenter: parent.verticalCenter
                   text: modelData.label
@@ -280,6 +283,7 @@ Panel {
                 }
 
                 Text {
+                  textFormat: Text.PlainText
                   anchors.verticalCenter: parent.verticalCenter
                   text: modelData.description
                   color: root.mutedColor
@@ -309,6 +313,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             width: parent.width
             text: "Toggling off removes the language. At least one stays active."
             color: root.faintColor
@@ -329,6 +334,7 @@ Panel {
           }
 
           TextField {
+            id: searchField
             width: parent.width
             placeholderText: "Search layouts..."
             foreground: root.foregroundColor
@@ -338,7 +344,10 @@ Panel {
               if (root.filteredDownloaded.length > 0)
                 root.addLanguage(root.filteredDownloaded[0].code)
             }
-            Keys.onEscapePressed: text = ""
+            Keys.onEscapePressed: {
+              if (text.length > 0) text = ""
+              else keyCatcher.forceActiveFocus()
+            }
           }
 
           ListView {
@@ -357,7 +366,7 @@ Panel {
               readonly property bool hot: mouse.containsMouse
               color: hot ? Style.hoverFillFor(root.foregroundColor, root.accentColor) : "transparent"
 
-              Behavior on color { ColorAnimation { duration: 80 } }
+              Behavior on color { ColorAnimation { duration: Style.duration(80) } }
 
               Row {
                 anchors.fill: parent
@@ -366,6 +375,7 @@ Panel {
                 spacing: Style.spacing.lg
 
                 Text {
+                  textFormat: Text.PlainText
                   width: Style.space(40)
                   anchors.verticalCenter: parent.verticalCenter
                   text: modelData.label
@@ -376,6 +386,7 @@ Panel {
                 }
 
                 Text {
+                  textFormat: Text.PlainText
                   anchors.verticalCenter: parent.verticalCenter
                   text: modelData.description
                   color: root.mutedColor
@@ -386,6 +397,7 @@ Panel {
                 }
 
                 Text {
+                  textFormat: Text.PlainText
                   anchors.verticalCenter: parent.verticalCenter
                   text: "+"
                   color: root.accentColor
@@ -406,6 +418,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             width: parent.width
             text: root.searchText.length > 0 && root.filteredDownloaded.length === 0
               ? "No matching layouts found."
@@ -437,6 +450,7 @@ Panel {
         }
 
         Text {
+          textFormat: Text.PlainText
           width: parent.width
           text: "Click a language to switch to it."
           color: root.faintColor
